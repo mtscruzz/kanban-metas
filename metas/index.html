@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minhas Metas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: rgba(0,0,0,0.09);
+    --border2: rgba(0,0,0,0.15);
+    --text: #1a1815;
+    --text2: #6b6560;
+    --text3: #a09c97;
+    --accent: #2a6049;
+    --accent-light: #e4ede9;
+    --todo-col: #f5f3ef;
+    --prog-col: #fdf6ec;
+    --done-col: #edf5f1;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .topbar h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .btn-new {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius);
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: background .15s, transform .1s;
+  }
+  .btn-new:hover { background: #1e4d38; }
+  .btn-new:active { transform: scale(0.97); }
+  .btn-new svg { flex-shrink: 0; }
+
+  /* BOARD */
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 24px; }
+
+  .col { border-radius: var(--radius-lg); padding: 14px; min-height: 300px; }
+  .col-todo { background: var(--todo-col); border: 1px solid var(--border); }
+  .col-prog { background: var(--prog-col); border: 1px solid rgba(200,160,60,0.18); }
+  .col-done { background: var(--done-col); border: 1px solid rgba(42,96,73,0.15); }
+
+  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .col-label { display: flex; align-items: center; gap: 7px; }
+  .col-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .col-todo .col-dot { background: var(--text3); }
+  .col-prog .col-dot { background: #c8a03c; }
+  .col-done .col-dot { background: var(--accent); }
+  .col-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); }
+  .col-count {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2px 9px; color: var(--text2);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .15s, border-color .15s;
+  }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-color: var(--border2); }
+
+  .card-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
+
+  .progress-wrap { margin-bottom: 8px; }
+  .progress-track { width: 100%; height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width .35s cubic-bezier(.4,0,.2,1); }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .card-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+
+  .card-actions { display: flex; align-items: center; gap: 5px; }
+
+  .btn-tick {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--accent-light); color: var(--accent);
+    border: 1px solid rgba(42,96,73,0.2); border-radius: 7px;
+    padding: 4px 10px; font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: inherit; transition: background .12s, transform .1s;
+  }
+  .btn-tick:hover { background: #d2e8df; }
+  .btn-tick:active { transform: scale(0.95); }
+
+  .btn-undo {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 7px; padding: 4px 8px; font-size: 11px;
+    cursor: pointer; color: var(--text3); font-family: inherit;
+    transition: color .12s, border-color .12s;
+  }
+  .btn-undo:hover { color: var(--text2); border-color: var(--border2); }
+
+  .btn-del {
+    background: transparent; border: none;
+    padding: 4px 6px; cursor: pointer; color: var(--text3);
+    border-radius: 6px; font-size: 14px; line-height: 1;
+    transition: color .12s, background .12s;
+  }
+  .btn-del:hover { color: #c0392b; background: #fdf2f2; }
+
+  .done-badge {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    background: var(--accent-light); border: 1px solid rgba(42,96,73,0.2);
+    padding: 3px 9px; border-radius: 20px; letter-spacing: 0.02em;
+  }
+
+  .empty { text-align: center; padding: 28px 0; color: var(--text3); font-size: 13px; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(20,18,14,0.45); z-index: 200;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    width: 360px; max-width: calc(100vw - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+    animation: modal-in .18s ease;
+  }
+  @keyframes modal-in { from { opacity:0; transform:scale(.96) translateY(6px); } to { opacity:1; transform:none; } }
+
+  .modal h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 18px; letter-spacing: -0.02em; }
+
+  .field { margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input {
+    width: 100%; padding: 9px 12px; font-size: 14px;
+    border: 1px solid var(--border2); border-radius: var(--radius);
+    background: var(--bg); color: var(--text);
+    font-family: inherit; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42,96,73,0.12); }
+  .field input::placeholder { color: var(--text3); }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .btn-cancel {
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 9px 16px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--text2); font-family: inherit;
+    transition: background .12s;
+  }
+  .btn-cancel:hover { background: var(--surface2); }
+  .btn-ok {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius); padding: 9px 20px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    font-family: inherit; transition: background .12s;
+  }
+  .btn-ok:hover { background: #1e4d38; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text); color: var(--bg);
+    font-size: 13px; font-weight: 500;
+    padding: 9px 18px; border-radius: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    white-space: nowrap; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* STATS BAR */
+  .stats {
+    display: flex; align-items: center; gap: 20px;
+    padding: 10px 24px 0;
+  }
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .stat-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--text); }
+  .stat-label { font-size: 12px; color: var(--text3); }
+  .stat-sep { width: 1px; height: 24px; background: var(--border2); }
+
+  @media (max-width: 680px) {
+    .board { grid-template-columns: 1fr; padding: 16px; }
+    .topbar { padding: 0 1rem; }
+    .stats { padding: 10px 16px 0; flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-dot"></div>
+    <h1>Minhas Metas</h1>
+  </div>
+  <button class="btn-new" onclick="openAdd()">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v11M1 6.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    Nova meta
+  </button>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-val" id="s-total">0</span><span class="stat-label">metas</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat"><span class="stat-val" id="s-done">0</span><span class="stat-label">concluídas</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat"><span class="stat-val" id="s-pct">0%</span><span class="stat-label">geral</span></div>
+</div>
+
+<div class="board">
+  <div class="col col-todo">
+    <div class="col-header">
+      <div class="col-label"><div class="col-dot"></div><span class="col-title">A fazer</span></div>
+      <span class="col-count" id="cnt-todo">0</span>
+    </div>
+    <div id="cards-todo"></div>
+  </div>
+  <div class="col col-prog">
+    <div class="col-header">
+      <div class="col-label"><div class="col-dot"></div><span class="col-title">Em progresso</span></div>
+      <span class="col-count" id="cnt-prog">0</span>
+    </div>
+    <div id="cards-prog"></div>
+  </div>
+  <div class="col col-done">
+    <div class="col-header">
+      <div class="col-label"><div class="col-dot"></div><span class="col-title">Concluído</span></div>
+      <span class="col-count" id="cnt-done">0</span>
+    </div>
+    <div id="cards-done"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="add-modal">
+  <div class="modal">
+    <h3>Nova meta</h3>
+    <div class="field"><label>Nome da meta</label><input id="inp-name" placeholder="Ex: Ler livros" autocomplete="off" /></div>
+    <div class="field"><label>Quantidade total</label><input id="inp-total" type="number" min="1" value="1" /></div>
+    <div class="field"><label>Unidade (opcional)</label><input id="inp-unit" placeholder="Ex: livros, km, tarefas..." /></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-ok" onclick="addMeta()">Criar meta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#2a6049','#c8a03c','#7a3f8a','#2563a8','#b03030','#1e7a7a'];
+let metas = JSON.parse(localStorage.getItem('kanban-metas') || '[]');
+
+function save() { localStorage.setItem('kanban-metas', JSON.stringify(metas)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function colFor(m) { if (m.done >= m.total) return 'done'; if (m.done > 0) return 'prog'; return 'todo'; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function render() {
+  ['todo','prog','done'].forEach(c => document.getElementById('cards-'+c).innerHTML = '');
+  const counts = {todo:0, prog:0, done:0};
+  let totalItems = 0, totalDone = 0, totalQtd = 0, totalQtdDone = 0;
+
+  metas.forEach((m, i) => {
+    const col = colFor(m);
+    counts[col]++;
+    totalItems++;
+    if (col === 'done') totalDone++;
+    totalQtd += m.total;
+    totalQtdDone += m.done;
+
+    const pct = Math.round((m.done / m.total) * 100);
+    const color = COLORS[i % COLORS.length];
+    const unit = m.unit || 'unidades';
+    const isDone = col === 'done';
+
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-name">${escHtml(m.name)}</div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%;background:${color}"></div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-count">${m.done}/${m.total} ${escHtml(unit)}</span>
+        <div class="card-actions">
+          ${isDone
+            ? `<span class="done-badge">✓ Concluído</span>`
+            : `<button class="btn-tick" onclick="tick('${m.id}')">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M5 1v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                1 ${escHtml(unit)}
+               </button>
+               ${m.done > 0 ? `<button class="btn-undo" onclick="untick('${m.id}')">desfazer</button>` : ''}`
+          }
+          <button class="btn-del" onclick="deleteMeta('${m.id}')" title="Remover">×</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('cards-' + col).appendChild(div);
+  });
+
+  ['todo','prog','done'].forEach(c => {
+    const el = document.getElementById('cards-' + c);
+    if (!el.children.length) el.innerHTML = '<div class="empty">Nenhuma meta aqui</div>';
+    document.getElementById('cnt-' + c).textContent = counts[c];
+  });
+
+  document.getElementById('s-total').textContent = totalItems;
+  document.getElementById('s-done').textContent = totalDone;
+  const geral = totalQtd > 0 ? Math.round((totalQtdDone / totalQtd) * 100) : 0;
+  document.getElementById('s-pct').textContent = geral + '%';
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function tick(id) {
+  const m = metas.find(x => x.id === id);
+  if (!m || m.done >= m.total) return;
+  m.done++;
+  save();
+  const unit = m.unit || 'unidade';
+  if (m.done === m.total) showToast('🎉 "' + m.name + '" concluída!');
+  else showToast(m.done + '/' + m.total + ' ' + unit + ' — ' + m.name);
+  render();
+}
+
+function untick(id) {
+  const m = metas.find(x => x.id === id);
+  if (m && m.done > 0) { m.done--; save(); render(); }
+}
+
+function deleteMeta(id) {
+  if (!confirm('Remover esta meta?')) return;
+  metas = metas.filter(x => x.id !== id);
+  save(); render();
+}
+
+function openAdd() {
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-total').value = '1';
+  document.getElementById('inp-unit').value = '';
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(() => document.getElementById('inp-name').focus(), 50);
+}
+
+function addMeta() {
+  const name = document.getElementById('inp-name').value.trim();
+  const total = parseInt(document.getElementById('inp-total').value) || 1;
+  const unit = document.getElementById('inp-unit').value.trim();
+  if (!name) { document.getElementById('inp-name').focus(); return; }
+  metas.push({ id: uid(), name, total, unit, done: 0 });
+  save(); closeModal(); render();
+}
+
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+
+document.getElementById('add-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('add-modal').classList.contains('open')) addMeta();
+});
+
+render();
+</script>
+</body>
+</html>
